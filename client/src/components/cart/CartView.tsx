@@ -2,19 +2,20 @@
 
 import Link from "next/link";
 import { useLocale } from "@/components/providers/LocaleProvider";
-import type { SellerOrderGroup as SellerOrderGroupType } from "@/types/cart";
-import { SellerOrderGroup } from "./SellerOrderGroup";
+import { ImportCtaBand } from "@/components/shared/ImportCtaBand";
+import type { OrderGroup as OrderGroupType } from "@/types/cart";
+import { OrderGroup } from "./OrderGroup";
 
 export function CartView({
-  groups,
+  group,
   defaultName,
 }: {
-  groups: SellerOrderGroupType[];
+  group: OrderGroupType | null;
   defaultName?: string;
 }) {
   const { dictionary } = useLocale();
 
-  if (groups.length === 0) {
+  if (!group) {
     return (
       <div>
         <h1 className="mb-4 text-xl font-bold text-black">{dictionary.cart.title}</h1>
@@ -26,6 +27,7 @@ export function CartView({
           >
             {dictionary.cart.continueShopping}
           </Link>
+          <ImportCtaBand compact />
         </div>
       </div>
     );
@@ -34,11 +36,7 @@ export function CartView({
   return (
     <div>
       <h1 className="mb-4 text-xl font-bold text-black">{dictionary.cart.title}</h1>
-      <div className="space-y-6">
-        {groups.map((group) => (
-          <SellerOrderGroup key={group.sellerId} group={group} defaultName={defaultName} />
-        ))}
-      </div>
+      <OrderGroup group={group} defaultName={defaultName} />
     </div>
   );
 }

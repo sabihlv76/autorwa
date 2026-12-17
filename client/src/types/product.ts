@@ -24,17 +24,6 @@ export type ListingType = "sale" | "rent" | "both";
 
 export type StockLocation = "in_country" | "incoming";
 
-export interface Seller {
-  id: string;
-  name: string;
-  verified: boolean;
-  location: string;
-  whatsapp: string;
-  enterprise?: boolean;
-  rating?: number;
-  createdAt?: string;
-}
-
 interface ProductBase {
   id: string;
   slug: string;
@@ -43,7 +32,6 @@ interface ProductBase {
   price: number;
   currency: Currency;
   images: string[];
-  seller: Seller;
   availability: "available" | "reserved" | "sold" | "out_of_stock";
   featured: boolean;
   createdAt: string;
@@ -66,7 +54,7 @@ export interface Vehicle extends ProductBase {
   color: string;
   location: string;
   /** Absent on vehicles created before this field existed, until they're
-   * next saved — same pattern as Seller.enterprise/rating. */
+   * next saved. */
   stockLocation?: StockLocation;
   features: string[];
   negotiable: boolean;
@@ -134,7 +122,6 @@ export interface FilterState {
   minYear: number | null;
   maxYear: number | null;
   maxMileageKm: number | null;
-  seller: string;
   rentalOption: "all" | "sale" | "rent";
   postedWithin: PostedWithin;
 }

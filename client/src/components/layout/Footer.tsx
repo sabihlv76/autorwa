@@ -88,6 +88,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/shipping" className="hover:text-accent">
+                  {dictionary.nav.shipping}
+                </Link>
+              </li>
+              <li>
                 <Link href="/book-call" className="hover:text-accent">
                   {dictionary.nav.sellWithUs}
                 </Link>

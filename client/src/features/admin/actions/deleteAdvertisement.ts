@@ -7,7 +7,7 @@ import * as auditLogRepository from "@/repositories/auditLogRepository";
 export async function deleteAdvertisementAction(
   adId: string,
 ): Promise<{ success: boolean; error?: string }> {
-  const session = await requireAdminAction();
+  const session = await requireAdminAction("advertisements");
   if (!session) return { success: false, error: "Unauthorized." };
 
   await advertisementRepository.remove(adId);

@@ -11,7 +11,7 @@ export async function updateCallBookingStatusAction(
   bookingId: string,
   status: CallBookingStatus,
 ): Promise<{ success: boolean; error?: string; whatsappUrl?: string }> {
-  const session = await requireAdminAction();
+  const session = await requireAdminAction("call-bookings");
   if (!session) return { success: false, error: "Unauthorized." };
 
   const booking = await callBookingRepository.updateStatus(bookingId, status);

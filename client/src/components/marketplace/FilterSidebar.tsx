@@ -1,10 +1,9 @@
 "use client";
 
 import { useLocale } from "@/components/providers/LocaleProvider";
-import type { Seller } from "@/types/product";
 import { FilterPanel } from "./FilterPanel";
 
-export function FilterSidebar({ sellers }: { sellers: Seller[] }) {
+export function FilterSidebar() {
   const { dictionary } = useLocale();
 
   return (
@@ -13,7 +12,7 @@ export function FilterSidebar({ sellers }: { sellers: Seller[] }) {
         <h2 className="mb-3 text-sm font-semibold text-black">
           {dictionary.filters.title}
         </h2>
-        <FilterPanel sellers={sellers} />
+        <FilterPanel />
       </div>
     </aside>
   );

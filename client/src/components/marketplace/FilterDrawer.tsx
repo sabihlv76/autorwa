@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { useLocale } from "@/components/providers/LocaleProvider";
-import type { Seller } from "@/types/product";
 import { FilterPanel } from "./FilterPanel";
 
-export function FilterDrawer({ sellers }: { sellers: Seller[] }) {
+export function FilterDrawer() {
   const { dictionary } = useLocale();
   const [open, setOpen] = useState(false);
 
@@ -38,7 +37,7 @@ export function FilterDrawer({ sellers }: { sellers: Seller[] }) {
                 {dictionary.filters.closeFilters}
               </button>
             </div>
-            <FilterPanel sellers={sellers} onApply={() => setOpen(false)} />
+            <FilterPanel onApply={() => setOpen(false)} />
           </div>
         </div>
       )}

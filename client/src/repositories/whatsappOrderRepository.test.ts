@@ -7,13 +7,10 @@ beforeAll(startTestDatabase, 180000);
 afterAll(stopTestDatabase, 30000);
 afterEach(clearCollections);
 
-const SELLER_ID = "507f1f77bcf86cd799439011";
 const PRODUCT_ID = "507f1f77bcf86cd799439012";
 
 function orderInput(overrides: Partial<Parameters<typeof whatsappOrderRepository.create>[0]> = {}) {
   return {
-    sellerId: SELLER_ID,
-    seller: { id: SELLER_ID, name: "Kigali Motors", whatsapp: "+250788100001" },
     customerName: "Jane Doe",
     customerPhone: "+250788999999",
     items: [

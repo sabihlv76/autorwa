@@ -9,15 +9,6 @@ const productSnapshotSchema = new Schema(
   { _id: false },
 );
 
-const sellerSnapshotSchema = new Schema(
-  {
-    id: { type: String, required: true },
-    name: { type: String, required: true },
-    whatsapp: { type: String, required: true },
-  },
-  { _id: false },
-);
-
 const callBookingSchema = new Schema(
   {
     bookingReference: { type: String, required: true, unique: true },
@@ -28,7 +19,6 @@ const callBookingSchema = new Schema(
     preferredTime: { type: String, required: true },
     reason: { type: String, required: true },
     product: { type: productSnapshotSchema },
-    seller: { type: sellerSnapshotSchema },
     status: {
       type: String,
       enum: ["requested", "confirmed", "completed", "cancelled", "no_show"],

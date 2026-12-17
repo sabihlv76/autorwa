@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth/auth";
 import { getOrCreateCartOwnerKey } from "@/lib/cart/cartCookie";
 import { convert } from "@/lib/currency";
 import { confirmOrderSchema } from "@/lib/validation/cart";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, supportWhatsAppDigits } from "@/lib/whatsapp";
 import { buildOrderMessage } from "@/features/cart/lib/orderMessage";
 import * as cartRepository from "@/repositories/cartRepository";
 import * as whatsappOrderRepository from "@/repositories/whatsappOrderRepository";
@@ -21,7 +21,6 @@ export async function confirmWhatsAppOrderAction(
   formData: FormData,
 ): Promise<ConfirmOrderResult> {
   const parsed = confirmOrderSchema.safeParse({
-    sellerId: formData.get("sellerId"),
     name: formData.get("name"),
     phone: formData.get("phone"),
     notes: formData.get("notes") ?? "",
@@ -31,15 +30,25 @@ export async function confirmWhatsAppOrderAction(
     return { success: false, error: "Please check the form and try again." };
   }
 
-  const { sellerId, name, phone, notes } = parsed.data;
+  const { name, phone, notes } = parsed.data;
+
+  // Every order goes to Autorwa's own WhatsApp: checked before anything is
+  // saved, so a missing number never leaves an order with nowhere to go.
+  const whatsappDigits = supportWhatsAppDigits();
+  if (!whatsappDigits) {
+    return {
+      success: false,
+      error: "Ordering on WhatsApp isn't available right now. Please contact us instead.",
+    };
+  }
 
   const owner = await getOrCreateCartOwnerKey();
   const cart = await cartRepository.getRehydratedCart(owner);
 
-  const groupItems = cart.items.filter((item) => item.product?.seller.id === sellerId);
+  const groupItems = cart.items.filter((item) => item.product);
 
   if (groupItems.length === 0) {
-    return { success: false, error: "No items found for this seller in your cart." };
+    return { success: false, error: "Your cart is empty." };
   }
 
   const hasIssues = groupItems.some((item) => item.unavailable || item.priceChanged);
@@ -58,13 +67,10 @@ export async function confirmWhatsAppOrderAction(
     0,
   );
 
-  const seller = groupItems[0].product!.seller;
   const session = await auth();
 
   const { id: orderId, orderReference } = await whatsappOrderRepository.create({
     userId: session?.user?.id,
-    sellerId,
-    seller: { id: seller.id, name: seller.name, whatsapp: seller.whatsapp },
     customerName: name,
     customerPhone: phone,
     customerNotes: notes || undefined,
@@ -106,7 +112,6 @@ export async function confirmWhatsAppOrderAction(
     notes: notes || undefined,
   });
 
-  const whatsappDigits = seller.whatsapp.replace(/\D/g, "");
   const whatsappUrl = buildWhatsAppUrl(whatsappDigits, message);
 
   await whatsappOrderRepository.appendStatus(orderId, "whatsapp_opened");

@@ -32,9 +32,7 @@ import mongoose from "mongoose";
 import { connectToDatabase } from "../src/lib/db/connect";
 import { AdvertisementModel } from "../src/models/Advertisement";
 import { ProductModel } from "../src/models/Product";
-import { SellerModel } from "../src/models/Seller";
 import { mockAdvertisements } from "../src/lib/mock/advertisements";
-import { mockSellers } from "../src/lib/mock/businesses";
 import { mockProducts } from "../src/lib/mock/products";
 
 function omit<T extends object, K extends keyof T>(obj: T, keys: K[]): Omit<T, K> {
@@ -47,26 +45,9 @@ async function seed() {
   await connectToDatabase();
 
   await Promise.all([
-    SellerModel.deleteMany({}),
     AdvertisementModel.deleteMany({}),
     ProductModel.deleteMany({}),
   ]);
-
-  const insertedSellers = await SellerModel.insertMany(
-    mockSellers.map(({ name, verified, location, whatsapp, enterprise, rating }) => ({
-      name,
-      verified,
-      location,
-      whatsapp,
-      enterprise: enterprise ?? false,
-      rating,
-    })),
-  );
-
-  const sellerIdMap = new Map<string, (typeof insertedSellers)[number]>();
-  mockSellers.forEach((mockSeller, i) => {
-    sellerIdMap.set(mockSeller.id, insertedSellers[i]);
-  });
 
   const insertedAds = await AdvertisementModel.insertMany(
     mockAdvertisements.map(({ position, title, imageUrl, targetUrl, advertiser, active }) => ({
@@ -80,26 +61,10 @@ async function seed() {
   );
 
   const productDocs = mockProducts.map((product) => {
-    const seller = sellerIdMap.get(product.seller.id);
-    if (!seller) {
-      throw new Error(`No seeded seller found for mock seller id ${product.seller.id}`);
-    }
-
-    const rest = omit(product, ["id", "seller", "createdAt"]);
+    const rest = omit(product, ["id", "createdAt"]);
 
     return {
       ...rest,
-      sellerId: seller._id,
-      seller: {
-        id: seller._id.toString(),
-        name: seller.name,
-        verified: seller.verified,
-        location: seller.location,
-        whatsapp: seller.whatsapp,
-        enterprise: seller.enterprise,
-        rating: seller.rating,
-        createdAt: seller.createdAt,
-      },
       createdAt: new Date(product.createdAt),
       updatedAt: new Date(product.createdAt),
     };
@@ -111,7 +76,7 @@ async function seed() {
   await ProductModel.collection.insertMany(productDocs);
 
   console.log(
-    `Seeded ${insertedSellers.length} sellers, ${insertedAds.length} advertisements, ${productDocs.length} products.`,
+    `Seeded ${insertedAds.length} advertisements, ${productDocs.length} products.`,
   );
 
   await mongoose.disconnect();

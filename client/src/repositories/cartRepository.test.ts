@@ -2,23 +2,13 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { clearCollections, startTestDatabase, stopTestDatabase } from "@/test/mongoTestServer";
 import * as cartRepository from "./cartRepository";
 import * as productRepository from "./productRepository";
-import * as sellerRepository from "./sellerRepository";
 import type { AdminSparePartInput, AdminVehicleInput } from "./productRepository";
 
 beforeAll(startTestDatabase, 180000);
 afterAll(stopTestDatabase, 30000);
 afterEach(clearCollections);
 
-async function makeSeller(name = "Kigali Motors") {
-  return sellerRepository.create({
-    name,
-    verified: true,
-    location: "Kigali",
-    whatsapp: "+250788100001",
-  });
-}
-
-function vehicleInput(overrides: Partial<AdminVehicleInput>, sellerId: string): AdminVehicleInput {
+function vehicleInput(overrides: Partial<AdminVehicleInput> = {}): AdminVehicleInput {
   return {
     type: "vehicle",
     title: "Toyota RAV4 2019",
@@ -26,7 +16,6 @@ function vehicleInput(overrides: Partial<AdminVehicleInput>, sellerId: string): 
     price: 21500,
     currency: "USD",
     images: [],
-    sellerId,
     availability: "available",
     featured: false,
     condition: "used",
@@ -50,10 +39,7 @@ function vehicleInput(overrides: Partial<AdminVehicleInput>, sellerId: string): 
   };
 }
 
-function sparePartInput(
-  overrides: Partial<AdminSparePartInput>,
-  sellerId: string,
-): AdminSparePartInput {
+function sparePartInput(overrides: Partial<AdminSparePartInput> = {}): AdminSparePartInput {
   return {
     type: "spare_part",
     title: "Brake Pads",
@@ -61,7 +47,6 @@ function sparePartInput(
     price: 40,
     currency: "USD",
     images: [],
-    sellerId,
     availability: "available",
     featured: false,
     condition: "new",
@@ -78,8 +63,7 @@ function sparePartInput(
 
 describe("cartRepository.addItem", () => {
   it("adds a new item, capping quantity at maxQuantity", async () => {
-    const seller = await makeSeller();
-    const part = await productRepository.create(sparePartInput({}, seller.id));
+    const part = await productRepository.create(sparePartInput({}));
     const owner = { anonymousToken: "guest-1" };
 
     await cartRepository.addItem(owner, {
@@ -96,9 +80,8 @@ describe("cartRepository.addItem", () => {
   });
 
   it("caps a rental/vehicle item at quantity 1 and stores rental fields", async () => {
-    const seller = await makeSeller();
     const vehicle = await productRepository.create(
-      vehicleInput({ listingType: "both", dailyRentalRate: 65 }, seller.id),
+      vehicleInput({ listingType: "both", dailyRentalRate: 65 }),
     );
     const owner = { anonymousToken: "guest-2" };
 
@@ -122,9 +105,8 @@ describe("cartRepository.addItem", () => {
   });
 
   it("re-adding the same item replaces rental dates instead of stacking quantity", async () => {
-    const seller = await makeSeller();
     const vehicle = await productRepository.create(
-      vehicleInput({ listingType: "both", dailyRentalRate: 65 }, seller.id),
+      vehicleInput({ listingType: "both", dailyRentalRate: 65 }),
     );
     const owner = { anonymousToken: "guest-3" };
     const args = {
@@ -157,9 +139,8 @@ describe("cartRepository.addItem", () => {
 
 describe("cartRepository.getRehydratedCart", () => {
   it("flags unavailable when the product is sold", async () => {
-    const seller = await makeSeller();
     const part = await productRepository.create(
-      sparePartInput({ availability: "sold" }, seller.id),
+      sparePartInput({ availability: "sold" }),
     );
     const owner = { anonymousToken: "guest-4" };
     await cartRepository.addItem(owner, {
@@ -175,8 +156,7 @@ describe("cartRepository.getRehydratedCart", () => {
   });
 
   it("flags priceChanged when the current price no longer matches the snapshot", async () => {
-    const seller = await makeSeller();
-    const part = await productRepository.create(sparePartInput({ price: 40 }, seller.id));
+    const part = await productRepository.create(sparePartInput({ price: 40 }));
     const owner = { anonymousToken: "guest-5" };
     await cartRepository.addItem(owner, {
       productId: part.id,
@@ -191,9 +171,8 @@ describe("cartRepository.getRehydratedCart", () => {
   });
 
   it("flags a rental item unavailable once its start date is in the past", async () => {
-    const seller = await makeSeller();
     const vehicle = await productRepository.create(
-      vehicleInput({ listingType: "both", dailyRentalRate: 65 }, seller.id),
+      vehicleInput({ listingType: "both", dailyRentalRate: 65 }),
     );
     const owner = { anonymousToken: "guest-6" };
     await cartRepository.addItem(owner, {
@@ -215,8 +194,7 @@ describe("cartRepository.getRehydratedCart", () => {
 
 describe("cartRepository.claimGuestCart", () => {
   it("merges guest cart items into the user's cart and clears the guest cart", async () => {
-    const seller = await makeSeller();
-    const part = await productRepository.create(sparePartInput({}, seller.id));
+    const part = await productRepository.create(sparePartInput({}));
     const guest = { anonymousToken: "guest-7" };
 
     await cartRepository.addItem(guest, {
@@ -239,8 +217,7 @@ describe("cartRepository.claimGuestCart", () => {
   });
 
   it("adds guest quantity onto an existing matching item in the user's cart", async () => {
-    const seller = await makeSeller();
-    const part = await productRepository.create(sparePartInput({}, seller.id));
+    const part = await productRepository.create(sparePartInput({}));
     const guest = { anonymousToken: "guest-8" };
     const userId = "507f1f77bcf86cd799439022";
     const user = { userId };

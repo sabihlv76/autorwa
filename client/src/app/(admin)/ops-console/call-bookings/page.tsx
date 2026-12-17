@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdminPage } from "@/lib/auth/requireAdmin";
 import { StatusUpdateForm } from "@/components/admin/StatusUpdateForm";
 import { updateCallBookingStatusAction } from "@/features/admin/actions/updateCallBookingStatus";
 import * as callBookingRepository from "@/repositories/callBookingRepository";
@@ -12,6 +13,7 @@ export default async function AdminCallBookingsPage({
 }: {
   searchParams: Promise<{ page?: string; status?: string }>;
 }) {
+  await requireAdminPage("call-bookings");
   const resolved = await searchParams;
   const page = Number(resolved.page) || 1;
   const status = CALL_BOOKING_STATUSES.includes(resolved.status as CallBookingStatus)

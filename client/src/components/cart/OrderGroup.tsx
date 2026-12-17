@@ -8,16 +8,17 @@ import {
   confirmWhatsAppOrderAction,
   type ConfirmOrderResult,
 } from "@/features/cart/actions/confirmWhatsAppOrder";
-import type { SellerOrderGroup as SellerOrderGroupType } from "@/types/cart";
+import type { OrderGroup as OrderGroupType } from "@/types/cart";
 import { CartItemRow } from "./CartItemRow";
 
 const initialState: ConfirmOrderResult = { success: false };
 
-export function SellerOrderGroup({
+/** The cart's items and the form that sends them as one order to Autorwa on WhatsApp. */
+export function OrderGroup({
   group,
   defaultName,
 }: {
-  group: SellerOrderGroupType;
+  group: OrderGroupType;
   defaultName?: string;
 }) {
   const { dictionary } = useLocale();
@@ -50,10 +51,6 @@ export function SellerOrderGroup({
 
   return (
     <div className="rounded-md border border-zinc-200 bg-white p-4">
-      <h3 className="mb-2 font-semibold text-black">
-        {dictionary.cart.itemsFrom.replace("{seller}", group.sellerName)}
-      </h3>
-
       {group.items.map((item) => (
         <CartItemRow key={item.productId} item={item} />
       ))}
@@ -67,7 +64,6 @@ export function SellerOrderGroup({
         <p className="mt-3 text-sm text-amber-600">{dictionary.cart.reviewNotice}</p>
       ) : (
         <form action={formAction} className="mt-4 space-y-2 border-t border-zinc-100 pt-3">
-          <input type="hidden" name="sellerId" value={group.sellerId} />
           <h4 className="text-sm font-semibold text-black">{dictionary.cart.customerDetails}</h4>
 
           {state.error && <p className="text-sm text-red-600">{state.error}</p>}

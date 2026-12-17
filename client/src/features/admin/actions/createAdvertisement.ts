@@ -15,7 +15,7 @@ export async function createAdvertisementAction(
   _prevState: AdvertisementFormState,
   formData: FormData,
 ): Promise<AdvertisementFormState> {
-  const session = await requireAdminAction();
+  const session = await requireAdminAction("advertisements");
   if (!session) return { success: false, error: "Unauthorized." };
 
   const parsed = advertisementFormSchema.safeParse(Object.fromEntries(formData.entries()));

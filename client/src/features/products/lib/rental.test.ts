@@ -12,13 +12,6 @@ function makeVehicle(overrides: Partial<Vehicle> = {}): Vehicle {
     price: 21500,
     currency: "USD",
     images: [],
-    seller: {
-      id: "seller-1",
-      name: "Kigali Motors",
-      verified: true,
-      location: "Kigali",
-      whatsapp: "+250788100001",
-    },
     availability: "available",
     featured: false,
     createdAt: new Date().toISOString(),

@@ -1,6 +1,7 @@
+import { requireAdminPage } from "@/lib/auth/requireAdmin";
 import * as advertisementRepository from "@/repositories/advertisementRepository";
 import * as productRepository from "@/repositories/productRepository";
-import * as sellerRepository from "@/repositories/sellerRepository";
+import * as shipmentRequestRepository from "@/repositories/shipmentRequestRepository";
 import * as userRepository from "@/repositories/userRepository";
 import * as whatsappOrderRepository from "@/repositories/whatsappOrderRepository";
 
@@ -36,19 +37,30 @@ function icon(path: string) {
   );
 }
 
-export default async function AdminOverviewPage() {
-  const [productCounts, sellerCount, userTotal, orderTotal, ads] = await Promise.all([
+export default async function AdminOverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ denied?: string }>;
+}) {
+  await requireAdminPage("overview");
+  const { denied } = await searchParams;
+  const [productCounts, userTotal, orderTotal, ads, newImports] = await Promise.all([
     productRepository.countByType(),
-    sellerRepository.count(),
     userRepository.findMany({ page: 1, pageSize: 1 }),
     whatsappOrderRepository.findMany({ page: 1, pageSize: 1 }),
     advertisementRepository.listAll(),
+    shipmentRequestRepository.countByStatus("received"),
   ]);
   const activeAds = ads.filter((ad) => ad.active).length;
 
   return (
     <div>
       <h1 className="mb-4 text-xl font-bold text-black">Overview</h1>
+      {denied && (
+        <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          Your role doesn&rsquo;t include that page. Ask a Super Admin if you need it.
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <StatCard
           label="Vehicles"
@@ -61,11 +73,6 @@ export default async function AdminOverviewPage() {
           icon={icon("M14.7 6.3a1 1 0 0 0 1.4 1.4l1.6-1.6a4 4 0 0 1-5.4 5.4L4.7 19a2 2 0 0 1-2.8-2.8l7.5-7.5a4 4 0 0 1 5.4-5.4Z")}
         />
         <StatCard
-          label="Sellers"
-          value={sellerCount}
-          icon={icon("M4 9l1-5h14l1 5M4 9v10h16V9M4 9h16")}
-        />
-        <StatCard
           label="Users"
           value={userTotal.totalItems}
           icon={icon("M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-6 8c0-3 2.5-5 6-5s6 2 6 5")}
@@ -74,6 +81,11 @@ export default async function AdminOverviewPage() {
           label="Orders"
           value={orderTotal.totalItems}
           icon={icon("M6 7h12l1 13H5L6 7Zm3 0V5a3 3 0 0 1 6 0v2")}
+        />
+        <StatCard
+          label="New imports"
+          value={newImports}
+          icon={icon("M3 7l9-4 9 4v10l-9 4-9-4V7Zm0 0l9 4 9-4M12 11v10")}
         />
         <StatCard
           label="Active ads"

@@ -1,7 +1,6 @@
 import mongoose, { type SortOrder } from "mongoose";
 import { connectToDatabase } from "@/lib/db/connect";
 import { ProductModel, SparePartProductModel, VehicleProductModel } from "@/models/Product";
-import * as sellerRepository from "@/repositories/sellerRepository";
 import type { PaginatedResult } from "@/features/products/lib/paginate";
 import type {
   BodyType,
@@ -12,7 +11,6 @@ import type {
   FuelType,
   ListingType,
   Product,
-  Seller,
   SortOption,
   StockLocation,
   TransmissionType,
@@ -27,7 +25,6 @@ interface ProductDocBase {
   price: number;
   currency: Currency;
   images: string[];
-  seller: Seller;
   availability: Product["availability"];
   condition: Condition;
   featured: boolean;
@@ -83,7 +80,6 @@ function toProduct(doc: ProductDoc): Product {
     price: doc.price,
     currency: doc.currency,
     images: doc.images ?? [],
-    seller: doc.seller,
     availability: doc.availability,
     featured: doc.featured,
     createdAt: new Date(doc.createdAt).toISOString(),
@@ -187,14 +183,7 @@ function buildFilterQuery(filters: FilterState): MongoFilter {
   }
 
   if (filters.location) {
-    const locationRegex = new RegExp(escapeRegex(filters.location), "i");
-    and.push({
-      $or: [{ location: locationRegex }, { "seller.location": locationRegex }],
-    });
-  }
-
-  if (filters.seller && mongoose.isValidObjectId(filters.seller)) {
-    query.sellerId = new mongoose.Types.ObjectId(filters.seller);
+    query.location = new RegExp(escapeRegex(filters.location), "i");
   }
 
   if (filters.minPrice !== null || filters.maxPrice !== null) {
@@ -346,7 +335,6 @@ interface AdminProductFieldsBase {
   price: number;
   currency: Currency;
   images: string[];
-  sellerId: string;
   availability: Product["availability"];
   featured: boolean;
   condition: Condition;
@@ -415,17 +403,9 @@ async function generateUniqueSlug(title: string): Promise<string> {
 export async function create(input: AdminProductInput): Promise<Product> {
   await connectToDatabase();
 
-  const seller = await sellerRepository.findById(input.sellerId);
-  if (!seller) throw new Error(`Seller ${input.sellerId} not found`);
-
   const slug = await generateUniqueSlug(input.title);
-  const { type, sellerId, ...rest } = input;
-  const doc = {
-    ...rest,
-    slug,
-    sellerId,
-    seller,
-  };
+  const { type, ...rest } = input;
+  const doc = { ...rest, slug };
 
   const created =
     type === "vehicle"
@@ -441,13 +421,9 @@ export async function update(
 ): Promise<Product | null> {
   await connectToDatabase();
 
-  const seller = await sellerRepository.findById(input.sellerId);
-  if (!seller) throw new Error(`Seller ${input.sellerId} not found`);
-
-  const { sellerId, ...rest } = input;
   const updated = await ProductModel.findByIdAndUpdate(
     id,
-    { $set: { ...rest, sellerId, seller } },
+    { $set: input },
     { new: true, runValidators: true },
   ).lean<ProductDoc | null>();
 

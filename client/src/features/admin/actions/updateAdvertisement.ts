@@ -10,7 +10,7 @@ export async function updateAdvertisementAction(
   _prevState: AdvertisementFormState,
   formData: FormData,
 ): Promise<AdvertisementFormState> {
-  const session = await requireAdminAction();
+  const session = await requireAdminAction("advertisements");
   if (!session) return { success: false, error: "Unauthorized." };
 
   const adId = formData.get("adId");

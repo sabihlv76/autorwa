@@ -7,7 +7,7 @@ import * as productRepository from "@/repositories/productRepository";
 export async function deleteProductAction(
   productId: string,
 ): Promise<{ success: boolean; error?: string }> {
-  const session = await requireAdminAction();
+  const session = await requireAdminAction("products");
   if (!session) return { success: false, error: "Unauthorized." };
 
   await productRepository.remove(productId);

@@ -16,7 +16,6 @@ function bookingInput(
     preferredTime: "14:00",
     reason: "Interested in the Toyota RAV4",
     product: { id: "p1", title: "Toyota RAV4", slug: "toyota-rav4" },
-    seller: { id: "s1", name: "Kigali Motors", whatsapp: "+250788100001" },
     ...overrides,
   };
 }

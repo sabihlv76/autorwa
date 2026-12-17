@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { signOut } from "next-auth/react";
-import { NAV_GROUPS, type NavGroup } from "./adminNav";
+import type { PageKey } from "@/lib/auth/adminPermissions";
+import { isGroupActive, navGroupsFor, type NavGroup } from "./adminNav";
 
 function NavItem({ group, active }: { group: NavGroup; active: boolean }) {
   const [open, setOpen] = useState(false);
@@ -121,8 +122,17 @@ function NavItem({ group, active }: { group: NavGroup; active: boolean }) {
   );
 }
 
-export function AdminTopNav() {
+export function AdminTopNav({
+  pages,
+  adminName,
+  roleLabel,
+}: {
+  pages: PageKey[];
+  adminName: string;
+  roleLabel: string;
+}) {
   const pathname = usePathname();
+  const groups = navGroupsFor(pages);
 
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur">
@@ -138,16 +148,20 @@ export function AdminTopNav() {
             mobile-cramped-nav complaint) — AdminBottomNav takes over there
             with a handful of core links instead. */}
         <nav className="hidden flex-1 items-center gap-1 overflow-x-auto md:flex">
-          {NAV_GROUPS.map((group) => (
+          {groups.map((group) => (
             <NavItem
               key={group.key}
               group={group}
-              active={pathname === group.href || pathname.startsWith(`${group.href}/`)}
+              active={isGroupActive(group, pathname)}
             />
           ))}
         </nav>
         <div className="flex-1 md:hidden" />
 
+        <div className="hidden shrink-0 text-right leading-tight lg:block">
+          <p className="text-sm font-medium text-black">{adminName}</p>
+          <p className="text-[11px] text-zinc-500">{roleLabel}</p>
+        </div>
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: "/" })}

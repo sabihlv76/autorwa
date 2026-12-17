@@ -51,11 +51,9 @@ function CarGraphic() {
 export function Hero({
   images,
   listingCount,
-  sellerCount,
 }: {
   images: string[];
   listingCount: number;
-  sellerCount: number;
 }) {
   const { dictionary } = useLocale();
 
@@ -103,6 +101,12 @@ export function Hero({
               {dictionary.home.browseSpareParts}
             </Link>
             <Link
+              href="/shipping"
+              className="px-2 py-2.5 text-sm font-semibold text-accent-dark hover:underline"
+            >
+              {dictionary.nav.shipping} →
+            </Link>
+            <Link
               href="/book-call"
               className="px-2 py-2.5 text-sm font-semibold text-accent-dark hover:underline"
             >
@@ -116,9 +120,6 @@ export function Hero({
           >
             <span className="font-semibold text-black">
               {dictionary.home.statsListings.replace("{count}", String(listingCount))}
-            </span>
-            <span className="font-semibold text-black">
-              {dictionary.home.statsSellers.replace("{count}", String(sellerCount))}
             </span>
           </div>
         </div>

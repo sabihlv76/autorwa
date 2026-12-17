@@ -1,19 +1,5 @@
 import { Schema, model, models } from "mongoose";
 
-const sellerSnapshotSchema = new Schema(
-  {
-    id: { type: String, required: true },
-    name: { type: String, required: true },
-    verified: { type: Boolean, required: true },
-    location: { type: String, required: true },
-    whatsapp: { type: String, required: true },
-    enterprise: { type: Boolean },
-    rating: { type: Number },
-    createdAt: { type: Date },
-  },
-  { _id: false },
-);
-
 const baseOptions = { discriminatorKey: "type", timestamps: true } as const;
 
 const productBaseSchema = new Schema(
@@ -24,8 +10,6 @@ const productBaseSchema = new Schema(
     price: { type: Number, required: true, index: true },
     currency: { type: String, enum: ["RWF", "USD"], required: true },
     images: { type: [String], default: [] },
-    sellerId: { type: Schema.Types.ObjectId, ref: "Seller", required: true, index: true },
-    seller: { type: sellerSnapshotSchema, required: true },
     availability: {
       type: String,
       enum: ["available", "reserved", "sold", "out_of_stock"],
@@ -81,7 +65,7 @@ const vehicleSchema = new Schema({
   // Whether the car is already in-country and viewable now, or still
   // incoming (e.g. a China/import order in transit). Vehicles created
   // before this field existed won't have it until they're next saved
-  // (same pattern as Seller.enterprise/rating) — stays optional here even
+  // — stays optional here even
   // though the admin form always requires a real selection going forward.
   stockLocation: {
     type: String,

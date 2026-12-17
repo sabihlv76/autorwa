@@ -15,15 +15,6 @@ const orderItemSchema = new Schema(
   { _id: false },
 );
 
-const sellerSnapshotSchema = new Schema(
-  {
-    id: { type: String, required: true },
-    name: { type: String, required: true },
-    whatsapp: { type: String, required: true },
-  },
-  { _id: false },
-);
-
 const statusHistoryEntrySchema = new Schema(
   {
     status: { type: String, required: true },
@@ -36,8 +27,6 @@ const whatsAppOrderSchema = new Schema(
   {
     orderReference: { type: String, required: true, unique: true },
     userId: { type: Schema.Types.ObjectId, ref: "User" },
-    sellerId: { type: Schema.Types.ObjectId, ref: "Seller", required: true, index: true },
-    seller: { type: sellerSnapshotSchema, required: true },
     customerName: { type: String, required: true },
     customerPhone: { type: String, required: true },
     customerNotes: { type: String },

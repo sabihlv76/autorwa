@@ -3,17 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BOTTOM_NAV_CORE_KEYS, ICONS, NAV_GROUPS } from "./adminNav";
-
-const coreGroups = NAV_GROUPS.filter((g) => BOTTOM_NAV_CORE_KEYS.includes(g.key));
-const moreGroups = NAV_GROUPS.filter((g) => !BOTTOM_NAV_CORE_KEYS.includes(g.key));
+import type { PageKey } from "@/lib/auth/adminPermissions";
+import { BOTTOM_NAV_CORE_KEYS, ICONS, isGroupActive, navGroupsFor } from "./adminNav";
 
 /** Mobile-only bottom tab bar: a handful of core links stay one thumb-tap
  * away, everything else lives behind "More" — the admin's most common
  * audience is checking/managing things from a phone, so the cramped
  * horizontal scroll of the full desktop nav (AdminTopNav) isn't usable here. */
-export function AdminBottomNav() {
+export function AdminBottomNav({ pages }: { pages: PageKey[] }) {
   const pathname = usePathname();
+  const groups = navGroupsFor(pages);
+  const coreGroups = groups.filter((g) => BOTTOM_NAV_CORE_KEYS.includes(g.key));
+  const moreGroups = groups.filter((g) => !BOTTOM_NAV_CORE_KEYS.includes(g.key));
+  const columns = coreGroups.length + (moreGroups.length ? 1 : 0);
   const [moreOpen, setMoreOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
 
@@ -35,9 +37,7 @@ export function AdminBottomNav() {
     };
   }, [moreOpen]);
 
-  const moreActive = moreGroups.some(
-    (g) => pathname === g.href || pathname.startsWith(`${g.href}/`),
-  );
+  const moreActive = moreGroups.some((g) => isGroupActive(g, pathname));
 
   return (
     <>
@@ -57,7 +57,7 @@ export function AdminBottomNav() {
                   href={group.href}
                   onClick={() => setMoreOpen(false)}
                   className={`flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-center text-xs font-medium ${
-                    pathname === group.href || pathname.startsWith(`${group.href}/`)
+                    isGroupActive(group, pathname)
                       ? "bg-accent/10 text-accent-dark"
                       : "text-zinc-600 hover:bg-zinc-50"
                   }`}
@@ -75,9 +75,9 @@ export function AdminBottomNav() {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
         aria-label="Admin"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
           {coreGroups.map((group) => {
-            const active = pathname === group.href || pathname.startsWith(`${group.href}/`);
+            const active = isGroupActive(group, pathname);
             return (
               <Link
                 key={group.key}
@@ -91,18 +91,20 @@ export function AdminBottomNav() {
               </Link>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setMoreOpen(true)}
-            aria-haspopup="menu"
-            aria-expanded={moreOpen}
-            className={`flex flex-col items-center gap-1 py-2 text-[11px] font-medium ${
-              moreActive || moreOpen ? "text-accent-dark" : "text-zinc-500"
-            }`}
-          >
-            <span aria-hidden="true">{ICONS.more}</span>
-            More
-          </button>
+          {moreGroups.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setMoreOpen(true)}
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              className={`flex flex-col items-center gap-1 py-2 text-[11px] font-medium ${
+                moreActive || moreOpen ? "text-accent-dark" : "text-zinc-500"
+              }`}
+            >
+              <span aria-hidden="true">{ICONS.more}</span>
+              More
+            </button>
+          )}
         </div>
       </nav>
     </>

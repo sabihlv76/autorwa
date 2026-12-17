@@ -9,7 +9,7 @@ export async function updateWhatsAppOrderStatusAction(
   orderId: string,
   status: WhatsAppOrderStatus,
 ): Promise<{ success: boolean; error?: string }> {
-  const session = await requireAdminAction();
+  const session = await requireAdminAction("orders");
   if (!session) return { success: false, error: "Unauthorized." };
 
   await whatsappOrderRepository.appendStatus(orderId, status);

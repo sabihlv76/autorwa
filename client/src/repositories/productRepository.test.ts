@@ -1,23 +1,13 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { clearCollections, startTestDatabase, stopTestDatabase } from "@/test/mongoTestServer";
 import * as productRepository from "./productRepository";
-import * as sellerRepository from "./sellerRepository";
 import type { AdminVehicleInput } from "./productRepository";
 
 beforeAll(startTestDatabase, 180000);
 afterAll(stopTestDatabase, 30000);
 afterEach(clearCollections);
 
-async function makeSeller(name = "Kigali Motors") {
-  return sellerRepository.create({
-    name,
-    verified: true,
-    location: "Kigali",
-    whatsapp: "+250788100001",
-  });
-}
-
-function vehicleInput(overrides: Partial<AdminVehicleInput>, sellerId: string): AdminVehicleInput {
+function vehicleInput(overrides: Partial<AdminVehicleInput> = {}): AdminVehicleInput {
   return {
     type: "vehicle",
     title: "Toyota RAV4 2019",
@@ -25,7 +15,6 @@ function vehicleInput(overrides: Partial<AdminVehicleInput>, sellerId: string): 
     price: 21500,
     currency: "USD",
     images: [],
-    sellerId,
     availability: "available",
     featured: false,
     condition: "used",
@@ -64,41 +53,36 @@ const baseFilters = {
   minYear: null,
   maxYear: null,
   maxMileageKm: null,
-  seller: "",
   rentalOption: "all" as const,
   postedWithin: "all" as const,
 };
 
 describe("productRepository.create / update / remove", () => {
   it("creates a vehicle and generates a unique slug from the title", async () => {
-    const seller = await makeSeller();
-    const product = await productRepository.create(vehicleInput({}, seller.id));
+    const product = await productRepository.create(vehicleInput({}));
     expect(product.slug).toBe("toyota-rav4-2019");
     expect(product.type).toBe("vehicle");
   });
 
   it("appends a numeric suffix when the slug already exists", async () => {
-    const seller = await makeSeller();
-    const first = await productRepository.create(vehicleInput({}, seller.id));
-    const second = await productRepository.create(vehicleInput({}, seller.id));
+    const first = await productRepository.create(vehicleInput({}));
+    const second = await productRepository.create(vehicleInput({}));
     expect(first.slug).toBe("toyota-rav4-2019");
     expect(second.slug).toBe("toyota-rav4-2019-2");
   });
 
   it("update changes fields and returns the updated product", async () => {
-    const seller = await makeSeller();
-    const created = await productRepository.create(vehicleInput({}, seller.id));
+    const created = await productRepository.create(vehicleInput({}));
     const updated = await productRepository.update(
       created.id,
-      vehicleInput({ title: "Toyota RAV4 2019 (Updated)", price: 22000 }, seller.id),
+      vehicleInput({ title: "Toyota RAV4 2019 (Updated)", price: 22000 }),
     );
     expect(updated?.title).toBe("Toyota RAV4 2019 (Updated)");
     expect(updated?.price).toBe(22000);
   });
 
   it("remove deletes the product", async () => {
-    const seller = await makeSeller();
-    const created = await productRepository.create(vehicleInput({}, seller.id));
+    const created = await productRepository.create(vehicleInput({}));
     await productRepository.remove(created.id);
     const found = await productRepository.findByIds([created.id]);
     expect(found).toHaveLength(0);
@@ -107,8 +91,7 @@ describe("productRepository.create / update / remove", () => {
 
 describe("productRepository.findMany filters", () => {
   it("filters by type", async () => {
-    const seller = await makeSeller();
-    await productRepository.create(vehicleInput({}, seller.id));
+    await productRepository.create(vehicleInput({}));
     const result = await productRepository.findMany({
       filters: { ...baseFilters, type: "vehicle" },
       sort: "newest",
@@ -119,17 +102,16 @@ describe("productRepository.findMany filters", () => {
   });
 
   it("filters by rentalOption=rent, matching rent and both listings", async () => {
-    const seller = await makeSeller();
-    await productRepository.create(vehicleInput({ listingType: "sale" }, seller.id));
+    await productRepository.create(vehicleInput({ listingType: "sale" }));
     await productRepository.create(
-      vehicleInput({ listingType: "rent", title: "Rentable Corolla" }, seller.id),
+      vehicleInput({ listingType: "rent", title: "Rentable Corolla" }),
     );
     await productRepository.create(
       vehicleInput({
         listingType: "both",
         title: "Sale and Rent Prado",
         dailyRentalRate: 65,
-      }, seller.id),
+      }),
     );
 
     const result = await productRepository.findMany({
@@ -142,17 +124,16 @@ describe("productRepository.findMany filters", () => {
   });
 
   it("filters by rentalOption=sale, matching sale and both listings", async () => {
-    const seller = await makeSeller();
-    await productRepository.create(vehicleInput({ listingType: "sale" }, seller.id));
+    await productRepository.create(vehicleInput({ listingType: "sale" }));
     await productRepository.create(
-      vehicleInput({ listingType: "rent", title: "Rentable Corolla" }, seller.id),
+      vehicleInput({ listingType: "rent", title: "Rentable Corolla" }),
     );
     await productRepository.create(
       vehicleInput({
         listingType: "both",
         title: "Sale and Rent Prado",
         dailyRentalRate: 65,
-      }, seller.id),
+      }),
     );
 
     const result = await productRepository.findMany({
@@ -165,10 +146,9 @@ describe("productRepository.findMany filters", () => {
   });
 
   it("filters by price range", async () => {
-    const seller = await makeSeller();
-    await productRepository.create(vehicleInput({ price: 5000, title: "Cheap car" }, seller.id));
+    await productRepository.create(vehicleInput({ price: 5000, title: "Cheap car" }));
     await productRepository.create(
-      vehicleInput({ price: 50000, title: "Expensive car" }, seller.id),
+      vehicleInput({ price: 50000, title: "Expensive car" }),
     );
     const result = await productRepository.findMany({
       filters: { ...baseFilters, minPrice: 10000, maxPrice: 100000 },
@@ -181,10 +161,9 @@ describe("productRepository.findMany filters", () => {
   });
 
   it("sorts by price ascending/descending", async () => {
-    const seller = await makeSeller();
-    await productRepository.create(vehicleInput({ price: 30000, title: "Mid" }, seller.id));
-    await productRepository.create(vehicleInput({ price: 10000, title: "Low" }, seller.id));
-    await productRepository.create(vehicleInput({ price: 50000, title: "High" }, seller.id));
+    await productRepository.create(vehicleInput({ price: 30000, title: "Mid" }));
+    await productRepository.create(vehicleInput({ price: 10000, title: "Low" }));
+    await productRepository.create(vehicleInput({ price: 50000, title: "High" }));
 
     const asc = await productRepository.findMany({
       filters: baseFilters,
@@ -204,9 +183,8 @@ describe("productRepository.findMany filters", () => {
   });
 
   it("paginates results", async () => {
-    const seller = await makeSeller();
     for (let i = 0; i < 5; i++) {
-      await productRepository.create(vehicleInput({ title: `Car ${i}` }, seller.id));
+      await productRepository.create(vehicleInput({ title: `Car ${i}` }));
     }
     const page1 = await productRepository.findMany({
       filters: baseFilters,
@@ -225,15 +203,14 @@ describe("productRepository.findBySlug / findRelated", () => {
   });
 
   it("findRelated prioritizes same make/brand, backfills with same-type otherwise", async () => {
-    const seller = await makeSeller();
     const target = await productRepository.create(
-      vehicleInput({ title: "Toyota RAV4", make: "Toyota" }, seller.id),
+      vehicleInput({ title: "Toyota RAV4", make: "Toyota" }),
     );
     await productRepository.create(
-      vehicleInput({ title: "Toyota Corolla", make: "Toyota" }, seller.id),
+      vehicleInput({ title: "Toyota Corolla", make: "Toyota" }),
     );
     await productRepository.create(
-      vehicleInput({ title: "Honda Fit", make: "Honda" }, seller.id),
+      vehicleInput({ title: "Honda Fit", make: "Honda" }),
     );
 
     const related = await productRepository.findRelated(target, 5);

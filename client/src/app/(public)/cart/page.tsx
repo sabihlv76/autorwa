@@ -1,7 +1,6 @@
 import { CartView } from "@/components/cart/CartView";
 import { auth } from "@/lib/auth/auth";
 import { readCartOwnerKey } from "@/lib/cart/cartCookie";
-import { groupBySeller } from "@/features/cart/lib/groupBySeller";
 import * as cartRepository from "@/repositories/cartRepository";
 
 export default async function CartPage() {
@@ -11,11 +10,16 @@ export default async function CartPage() {
     ? await cartRepository.getRehydratedCart(owner)
     : { id: "", items: [] };
 
-  const groups = groupBySeller(cart.items);
+  // Autorwa sells everything itself, so the whole cart is one order.
+  const items = cart.items.filter((item) => item.product);
+  const group =
+    items.length > 0
+      ? { items, hasIssues: items.some((item) => item.unavailable || item.priceChanged) }
+      : null;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
-      <CartView groups={groups} defaultName={session?.user?.name ?? undefined} />
+      <CartView group={group} defaultName={session?.user?.name ?? undefined} />
     </div>
   );
 }

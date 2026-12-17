@@ -67,7 +67,6 @@ export async function create({
   preferredTime,
   reason,
   product,
-  seller,
 }: {
   userId?: string;
   customerName: string;
@@ -76,7 +75,6 @@ export async function create({
   preferredTime: string;
   reason: string;
   product?: { id: string; title: string; slug: string };
-  seller?: { id: string; name: string; whatsapp: string };
 }): Promise<{ id: string; bookingReference: string }> {
   await connectToDatabase();
 
@@ -91,7 +89,6 @@ export async function create({
         preferredTime,
         reason,
         product,
-        seller,
         status: "requested",
       });
       return { id: doc._id.toString(), bookingReference };

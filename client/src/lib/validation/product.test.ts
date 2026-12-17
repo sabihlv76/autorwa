@@ -8,7 +8,6 @@ const validVehicle = {
   price: "21500",
   currency: "USD",
   images: "",
-  sellerId: "seller-1",
   availability: "available",
   featured: "",
   condition: "used",
@@ -78,10 +77,6 @@ describe("vehicleFormSchema", () => {
   it("rejects a year before 1950", () => {
     expect(vehicleFormSchema.safeParse({ ...validVehicle, year: "1900" }).success).toBe(false);
   });
-
-  it("rejects an unknown seller (empty sellerId)", () => {
-    expect(vehicleFormSchema.safeParse({ ...validVehicle, sellerId: "" }).success).toBe(false);
-  });
 });
 
 const validSparePart = {
@@ -91,7 +86,6 @@ const validSparePart = {
   price: "45",
   currency: "USD",
   images: "",
-  sellerId: "seller-1",
   availability: "available",
   featured: "",
   condition: "new",

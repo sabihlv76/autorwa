@@ -26,7 +26,6 @@ describe("quantitySchema", () => {
 
 describe("confirmOrderSchema", () => {
   const valid = {
-    sellerId: "seller-1",
     name: "Jane Doe",
     phone: "+250788100001",
     notes: "",
@@ -39,10 +38,6 @@ describe("confirmOrderSchema", () => {
   it("allows notes to be omitted", () => {
     const { notes: _notes, ...withoutNotes } = valid;
     expect(confirmOrderSchema.safeParse(withoutNotes).success).toBe(true);
-  });
-
-  it("rejects a missing sellerId", () => {
-    expect(confirmOrderSchema.safeParse({ ...valid, sellerId: "" }).success).toBe(false);
   });
 
   it("rejects an invalid phone", () => {

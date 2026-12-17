@@ -41,7 +41,6 @@ export async function createCallBookingAction(
   }
 
   let product: { id: string; title: string; slug: string } | undefined;
-  let seller: { id: string; name: string; whatsapp: string } | undefined;
 
   if (productId) {
     const found = await productRepository
@@ -49,11 +48,6 @@ export async function createCallBookingAction(
       .then((r) => r[0] ?? null);
     if (found) {
       product = { id: found.id, title: found.title, slug: found.slug };
-      seller = {
-        id: found.seller.id,
-        name: found.seller.name,
-        whatsapp: found.seller.whatsapp,
-      };
     }
   }
 
@@ -67,7 +61,6 @@ export async function createCallBookingAction(
     preferredTime: time,
     reason,
     product,
-    seller,
   });
 
   return { success: true, bookingReference };

@@ -31,7 +31,6 @@ const baseFields = {
   price: z.coerce.number().positive(),
   currency: z.enum(["RWF", "USD"]),
   images: z.preprocess(csvToArray, z.array(z.string())),
-  sellerId: z.string().min(1, "Choose a seller"),
   availability: z.enum(["available", "reserved", "sold", "out_of_stock"]),
   featured: z.preprocess(checkboxToBoolean, z.boolean()),
   condition: z.enum(["new", "used", "certified_pre_owned"]),

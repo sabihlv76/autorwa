@@ -81,7 +81,6 @@ export function parseFilters(searchParams: RawSearchParams): FilterState {
     minYear: toNumberOrNull(first(searchParams.minYear)),
     maxYear: toNumberOrNull(first(searchParams.maxYear)),
     maxMileageKm: toNumberOrNull(first(searchParams.maxMileageKm)),
-    seller: first(searchParams.seller) ?? "",
     rentalOption:
       rentalOption === "sale" || rentalOption === "rent" ? rentalOption : "all",
     postedWithin:

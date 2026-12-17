@@ -2,14 +2,6 @@ import { describe, expect, it } from "vitest";
 import { computeMaxQuantity } from "./quantity";
 import type { SparePart, Vehicle } from "@/types/product";
 
-const seller = {
-  id: "seller-1",
-  name: "Kigali Motors",
-  verified: true,
-  location: "Kigali",
-  whatsapp: "+250788100001",
-};
-
 function makeVehicle(): Vehicle {
   return {
     id: "veh-1",
@@ -20,7 +12,6 @@ function makeVehicle(): Vehicle {
     price: 21500,
     currency: "USD",
     images: [],
-    seller,
     availability: "available",
     featured: false,
     createdAt: new Date().toISOString(),
@@ -53,7 +44,6 @@ function makeSparePart(stock: number): SparePart {
     price: 45,
     currency: "USD",
     images: [],
-    seller,
     availability: "available",
     featured: false,
     createdAt: new Date().toISOString(),

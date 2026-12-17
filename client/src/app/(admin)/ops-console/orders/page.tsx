@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAdminPage } from "@/lib/auth/requireAdmin";
 import { StatusUpdateForm } from "@/components/admin/StatusUpdateForm";
 import { updateWhatsAppOrderStatusAction } from "@/features/admin/actions/updateWhatsAppOrderStatus";
 import * as whatsappOrderRepository from "@/repositories/whatsappOrderRepository";
@@ -12,6 +13,7 @@ export default async function AdminOrdersPage({
 }: {
   searchParams: Promise<{ page?: string; status?: string }>;
 }) {
+  await requireAdminPage("orders");
   const resolved = await searchParams;
   const page = Number(resolved.page) || 1;
   const status = WHATSAPP_ORDER_STATUSES.includes(resolved.status as WhatsAppOrderStatus)
@@ -52,7 +54,6 @@ export default async function AdminOrdersPage({
             <tr>
               <th className="px-3 py-2">Reference</th>
               <th className="px-3 py-2">Customer</th>
-              <th className="px-3 py-2">Seller</th>
               <th className="px-3 py-2">Items</th>
               <th className="px-3 py-2">Total</th>
               <th className="px-3 py-2">Created</th>
@@ -66,7 +67,6 @@ export default async function AdminOrdersPage({
                 <td className="px-3 py-2 text-zinc-500">
                   {order.customerName} · {order.customerPhone}
                 </td>
-                <td className="px-3 py-2 text-zinc-500">{order.sellerName}</td>
                 <td className="px-3 py-2 text-zinc-500">{order.itemCount}</td>
                 <td className="px-3 py-2 text-zinc-500">
                   {order.currency} {order.totalAmount.toLocaleString()}

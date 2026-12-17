@@ -99,14 +99,26 @@ export function ContactView() {
         )}
       </div>
 
-      <div className="mt-12 rounded-lg border border-dashed border-zinc-300 bg-zinc-50 p-6 text-center">
-        <p className="text-sm font-medium text-black">{dictionary.contact.sellCta}</p>
-        <Link
-          href="/book-call"
-          className="mt-3 inline-block rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-dark"
-        >
-          {dictionary.nav.sellWithUs}
-        </Link>
+      <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="rounded-lg border border-dashed border-zinc-300 bg-zinc-50 p-6 text-center">
+          <p className="text-sm font-medium text-black">{dictionary.contact.sellCta}</p>
+          <Link
+            href="/book-call"
+            className="mt-3 inline-block rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-dark"
+          >
+            {dictionary.nav.sellWithUs}
+          </Link>
+        </div>
+        <div className="rounded-lg border border-dashed border-accent/40 bg-orange-50 p-6 text-center">
+          <p className="text-sm font-medium text-black">{dictionary.contact.importTitle}</p>
+          <p className="mt-1 text-xs text-zinc-600">{dictionary.contact.importDesc}</p>
+          <Link
+            href="/shipping#request"
+            className="mt-3 inline-block rounded-md bg-black px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800"
+          >
+            {dictionary.services.importCta}
+          </Link>
+        </div>
       </div>
     </div>
   );

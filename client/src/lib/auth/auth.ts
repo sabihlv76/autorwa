@@ -5,6 +5,7 @@ import Google from "next-auth/providers/google";
 import * as userRepository from "@/repositories/userRepository";
 import { signInSchema } from "@/lib/validation/auth";
 import { checkRateLimit } from "@/lib/rateLimiter";
+import { isAdminRole } from "@/lib/auth/adminPermissions";
 import type { Role } from "@/types/user";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -65,6 +66,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (!user.email) return false;
 
       const existing = await userRepository.findByEmail(user.email);
+      // Staff sign in with their password through the admin sign-in page
+      // only. Without this, an invited admin who hasn't set a password yet
+      // could get in through "Continue with Google" instead.
+      if (existing && isAdminRole(existing.role)) return false;
       if (existing) return existing.accountStatus === "active";
 
       // First time this Google account has signed in — create a real

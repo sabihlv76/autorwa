@@ -11,7 +11,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { ALL_CAR_MAKES } from "@/lib/carMakes";
 import { currencies } from "@/lib/currency";
 import type { ProductFormState } from "@/features/admin/actions/productForm";
-import type { Currency, Product, ProductType, Seller } from "@/types/product";
+import type { Currency, Product, ProductType } from "@/types/product";
 
 type FormAction = (
   state: ProductFormState,
@@ -49,12 +49,10 @@ function Checkbox({
 
 export function ProductForm({
   action,
-  sellers,
   product,
   onSuccess,
 }: {
   action: FormAction;
-  sellers: Seller[];
   product?: Product;
   onSuccess?: () => void;
 }) {
@@ -136,14 +134,6 @@ export function ProductForm({
             </p>
           ))}
         </div>
-        <SelectField label="Seller" name="sellerId" defaultValue={product?.seller.id} required errors={errors.sellerId}>
-          <option value="">Choose a seller</option>
-          {sellers.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </SelectField>
       </FormSection>
 
       <FormSection title="Pricing" description="Set the listing price and preferred currency.">

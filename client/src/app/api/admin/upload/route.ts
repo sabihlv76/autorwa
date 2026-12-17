@@ -10,7 +10,8 @@ const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/g
 // so ad/product images uploaded through the admin panel would silently
 // vanish in production even though the DB record saved a path for them.
 export async function POST(request: Request) {
-  const session = await requireAdminAction();
+  // Images belong to listings and advertisements.
+  const session = await requireAdminAction("products", "advertisements");
   if (!session) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }

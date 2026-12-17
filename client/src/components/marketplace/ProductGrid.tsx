@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale } from "@/components/providers/LocaleProvider";
+import { ImportCtaBand } from "@/components/shared/ImportCtaBand";
 import type { Product } from "@/types/product";
 import { ProductCard } from "./ProductCard";
 
@@ -19,6 +20,7 @@ export function ProductGrid({
     return (
       <div className="rounded-md border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500">
         {dictionary.common.noResults}
+        <ImportCtaBand compact />
       </div>
     );
   }

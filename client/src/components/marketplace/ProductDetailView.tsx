@@ -11,7 +11,7 @@ import { ProductGallery } from "./ProductGallery";
 import { ProductSpecs } from "./ProductSpecs";
 import { RelatedProducts } from "./RelatedProducts";
 import { RentButton } from "./RentButton";
-import { SellerCard } from "./SellerCard";
+import { ContactCard } from "./ContactCard";
 
 const availabilityStyles: Record<Product["availability"], string> = {
   available: "",
@@ -123,7 +123,7 @@ export function ProductDetailView({
             </div>
           </div>
 
-          <SellerCard product={product} />
+          <ContactCard product={product} />
         </div>
       </div>
 

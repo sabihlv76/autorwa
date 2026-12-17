@@ -9,7 +9,7 @@ export async function createProductAction(
   _prevState: ProductFormState,
   formData: FormData,
 ): Promise<ProductFormState> {
-  const session = await requireAdminAction();
+  const session = await requireAdminAction("products");
   if (!session) return { success: false, error: "Unauthorized." };
 
   const parsed = parseProductForm(formData);

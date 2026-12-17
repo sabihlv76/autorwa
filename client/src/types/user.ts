@@ -1,6 +1,7 @@
 export type Role =
   | "customer"
   | "business"
+  | "super_admin"
   | "admin"
   | "moderator"
   | "finance"

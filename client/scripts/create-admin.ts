@@ -1,7 +1,8 @@
 /**
- * One-off script to create the single admin account. Admin accounts are
- * never self-service (signup always hardcodes role: "customer") — this is
- * the only way one gets created.
+ * One-off script to create the first admin account, as a Super Admin. Admin
+ * accounts are never self-service (signup always hardcodes role: "customer"):
+ * after this one, a Super Admin invites the rest of the team from
+ * /ops-console/admins.
  *
  * Usage:
  *   ADMIN_NAME="Jane Doe" ADMIN_EMAIL="jane@example.com" ADMIN_PASSWORD="..." npx tsx scripts/create-admin.ts
@@ -59,16 +60,22 @@ async function main() {
     process.exit(1);
   }
 
+  const hasSuperAdmin = await UserModel.exists({ role: "super_admin" });
   const passwordHash = await bcrypt.hash(password, 12);
   await UserModel.create({
     name,
     email: email.toLowerCase(),
     passwordHash,
-    role: "admin",
+    role: "super_admin",
     accountStatus: "active",
+    emailVerified: true,
   });
 
-  console.log(`Admin account created for ${email}. Sign in at /signin, then visit /ops-console.`);
+  console.log(
+    hasSuperAdmin
+      ? `Super Admin account created for ${email}. (One already existed; prefer inviting admins from /ops-console/admins.)`
+      : `Super Admin account created for ${email}. Sign in through the admin link, then visit /ops-console.`,
+  );
   await mongoose.disconnect();
 }
 

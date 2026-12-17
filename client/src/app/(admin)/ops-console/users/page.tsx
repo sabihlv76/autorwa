@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { isAdminRole } from "@/lib/auth/adminPermissions";
+import { requireAdminPage } from "@/lib/auth/requireAdmin";
 import { StatusUpdateForm } from "@/components/admin/StatusUpdateForm";
 import { updateUserAccountStatusAction } from "@/features/admin/actions/updateUserAccountStatus";
 import * as userRepository from "@/repositories/userRepository";
 import type { AccountStatus, Role } from "@/types/user";
 
 const PAGE_SIZE = 20;
-const ROLES: Role[] = ["customer", "business", "admin", "moderator", "finance", "support"];
+const ROLES: Role[] = ["customer", "business", "super_admin", "admin", "moderator", "finance", "support"];
 const STATUSES: AccountStatus[] = ["active", "suspended", "closed"];
 
 export default async function AdminUsersPage({
@@ -13,6 +15,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<{ page?: string; role?: string; status?: string }>;
 }) {
+  await requireAdminPage("users");
   const resolved = await searchParams;
   const page = Number(resolved.page) || 1;
   const role = ROLES.includes(resolved.role as Role) ? (resolved.role as Role) : undefined;
@@ -97,12 +100,20 @@ export default async function AdminUsersPage({
                 <td className="px-3 py-2 text-zinc-500">{user.role}</td>
                 <td className="px-3 py-2 text-zinc-500">{user.createdAt.slice(0, 10)}</td>
                 <td className="px-3 py-2">
-                  <StatusUpdateForm
-                    id={user.id}
-                    currentStatus={user.accountStatus}
-                    statusOptions={STATUSES}
-                    onUpdate={updateUserAccountStatusAction}
-                  />
+                  {isAdminRole(user.role) ? (
+                    // Staff accounts are managed by the primary admin on the
+                    // Admin team page; the action refuses them here anyway.
+                    <span className="text-xs text-zinc-400">
+                      {user.accountStatus} · staff
+                    </span>
+                  ) : (
+                    <StatusUpdateForm
+                      id={user.id}
+                      currentStatus={user.accountStatus}
+                      statusOptions={STATUSES}
+                      onUpdate={updateUserAccountStatusAction}
+                    />
+                  )}
                 </td>
               </tr>
             ))}

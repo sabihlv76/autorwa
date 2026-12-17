@@ -36,7 +36,6 @@ export const WHATSAPP_ORDER_STATUSES: WhatsAppOrderStatus[] = [
 export interface WhatsAppOrderSummary {
   id: string;
   orderReference: string;
-  sellerName: string;
   customerName: string;
   customerPhone: string;
   itemCount: number;
@@ -49,7 +48,6 @@ export interface WhatsAppOrderSummary {
 interface WhatsAppOrderDoc {
   _id: { toString(): string };
   orderReference: string;
-  seller: { name: string };
   customerName: string;
   customerPhone: string;
   items: unknown[];
@@ -63,7 +61,6 @@ function toSummary(doc: WhatsAppOrderDoc): WhatsAppOrderSummary {
   return {
     id: doc._id.toString(),
     orderReference: doc.orderReference,
-    sellerName: doc.seller.name,
     customerName: doc.customerName,
     customerPhone: doc.customerPhone,
     itemCount: doc.items.length,
@@ -76,8 +73,6 @@ function toSummary(doc: WhatsAppOrderDoc): WhatsAppOrderSummary {
 
 export async function create({
   userId,
-  sellerId,
-  seller,
   customerName,
   customerPhone,
   customerNotes,
@@ -86,8 +81,6 @@ export async function create({
   currency,
 }: {
   userId?: string;
-  sellerId: string;
-  seller: { id: string; name: string; whatsapp: string };
   customerName: string;
   customerPhone: string;
   customerNotes?: string;
@@ -102,8 +95,6 @@ export async function create({
       const doc = await WhatsAppOrderModel.create({
         orderReference,
         userId,
-        sellerId,
-        seller,
         customerName,
         customerPhone,
         customerNotes,

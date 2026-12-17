@@ -18,7 +18,6 @@ import { auth } from "@/lib/auth/auth";
 import * as advertisementRepository from "@/repositories/advertisementRepository";
 import * as favoriteRepository from "@/repositories/favoriteRepository";
 import * as productRepository from "@/repositories/productRepository";
-import * as sellerRepository from "@/repositories/sellerRepository";
 
 export default async function MarketplacePage({
   searchParams,
@@ -30,11 +29,10 @@ export default async function MarketplacePage({
   const sort = parseSort(resolvedSearchParams);
   const page = parsePage(resolvedSearchParams);
 
-  const [paginated, topLeftAd, topRightAd, sellers, session, makeCounts] = await Promise.all([
+  const [paginated, topLeftAd, topRightAd, session, makeCounts] = await Promise.all([
     productRepository.findMany({ filters, sort, page, pageSize: PAGE_SIZE }),
     advertisementRepository.getForPosition("top_left"),
     advertisementRepository.getForPosition("top_right"),
-    sellerRepository.listAll(),
     auth(),
     filters.type === "vehicle" ? productRepository.countVehiclesByMake() : Promise.resolve({}),
   ]);
@@ -59,11 +57,11 @@ export default async function MarketplacePage({
 
       <Suspense fallback={null}>
         <div className="mb-4 lg:hidden">
-          <FilterDrawer sellers={sellers} />
+          <FilterDrawer />
         </div>
 
         <div className="flex gap-6">
-          <FilterSidebar sellers={sellers} />
+          <FilterSidebar />
 
           <div className="min-w-0 flex-1">
             <MarketplaceIntro

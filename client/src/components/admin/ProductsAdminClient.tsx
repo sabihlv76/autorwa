@@ -7,7 +7,7 @@ import { ProductForm } from "@/components/admin/ProductForm";
 import { Modal } from "@/components/ui/Modal";
 import { createProductAction } from "@/features/admin/actions/createProduct";
 import { updateProductAction } from "@/features/admin/actions/updateProduct";
-import type { Product, Seller } from "@/types/product";
+import type { Product } from "@/types/product";
 
 type ModalState = { mode: "closed" } | { mode: "new" } | { mode: "edit"; product: Product };
 
@@ -22,12 +22,10 @@ export function ProductsAdminClient({
   items,
   page,
   totalPages,
-  sellers,
 }: {
   items: Product[];
   page: number;
   totalPages: number;
-  sellers: Seller[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -77,7 +75,6 @@ export function ProductsAdminClient({
               <th className="px-3 py-2.5">Listing</th>
               <th className="px-3 py-2.5">Price</th>
               <th className="px-3 py-2.5">Availability</th>
-              <th className="px-3 py-2.5">Seller</th>
               <th className="px-3 py-2.5" />
             </tr>
           </thead>
@@ -111,7 +108,6 @@ export function ProductsAdminClient({
                     {product.availability}
                   </span>
                 </td>
-                <td className="px-3 py-2.5 text-zinc-500">{product.seller.name}</td>
                 <td className="px-3 py-2.5">
                   <div className="flex items-center gap-3">
                     <button
@@ -155,7 +151,6 @@ export function ProductsAdminClient({
         >
           <ProductForm
             action={modal.mode === "edit" ? updateProductAction : createProductAction}
-            sellers={sellers}
             product={modal.mode === "edit" ? modal.product : undefined}
             onSuccess={handleSuccess}
           />

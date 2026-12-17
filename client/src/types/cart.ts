@@ -31,10 +31,8 @@ export interface RehydratedCart {
   items: RehydratedCartItem[];
 }
 
-export interface SellerOrderGroup {
-  sellerId: string;
-  sellerName: string;
-  sellerWhatsapp: string;
+/** Everything in the cart, ordered from Autorwa in one WhatsApp message. */
+export interface OrderGroup {
   items: RehydratedCartItem[];
   hasIssues: boolean;
 }

@@ -1,17 +1,19 @@
 import { readdir } from "node:fs/promises";
 import path from "node:path";
+import { HomeFaq, HowItWorks } from "@/components/home/HomeExtras";
 import { Hero } from "@/components/home/Hero";
 import { SearchByMake } from "@/components/home/SearchByMake";
 import { SearchByType } from "@/components/home/SearchByType";
+import { ServicesSection } from "@/components/home/ServicesSection";
 import { ValueProps } from "@/components/home/ValueProps";
 import { VehicleSection } from "@/components/home/VehicleSection";
 import { AdSlot } from "@/components/marketplace/AdSlot";
 import { ScrollReveal } from "@/components/layout/ScrollReveal";
+import { ImportCtaBand } from "@/components/shared/ImportCtaBand";
 import { auth } from "@/lib/auth/auth";
 import * as advertisementRepository from "@/repositories/advertisementRepository";
 import * as favoriteRepository from "@/repositories/favoriteRepository";
 import * as productRepository from "@/repositories/productRepository";
-import * as sellerRepository from "@/repositories/sellerRepository";
 
 const HERO_IMAGE_DIR = path.join(process.cwd(), "public", "hero");
 const IMAGE_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
@@ -32,7 +34,6 @@ export default async function HomePage() {
   const [
     images,
     productCounts,
-    sellerCount,
     makeCounts,
     bodyTypeCounts,
     featuredVehicles,
@@ -43,7 +44,6 @@ export default async function HomePage() {
   ] = await Promise.all([
     getHeroImages(),
     productRepository.countByType(),
-    sellerRepository.count(),
     productRepository.countVehiclesByMake(),
     productRepository.countVehiclesByBodyType(),
     productRepository.findVehicles({ featured: true, limit: 8 }),
@@ -66,7 +66,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <Hero images={images} listingCount={listingCount} sellerCount={sellerCount} />
+      <Hero images={images} listingCount={listingCount} />
 
       <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
         <div className="w-full max-w-xs">
@@ -77,6 +77,9 @@ export default async function HomePage() {
         </div>
       </div>
 
+      <ScrollReveal>
+        <ServicesSection />
+      </ScrollReveal>
       <ScrollReveal>
         <SearchByMake counts={makeCounts} />
       </ScrollReveal>
@@ -100,7 +103,16 @@ export default async function HomePage() {
         />
       </ScrollReveal>
       <ScrollReveal>
+        <HowItWorks />
+      </ScrollReveal>
+      <ScrollReveal>
+        <ImportCtaBand />
+      </ScrollReveal>
+      <ScrollReveal>
         <ValueProps />
+      </ScrollReveal>
+      <ScrollReveal>
+        <HomeFaq />
       </ScrollReveal>
     </div>
   );
