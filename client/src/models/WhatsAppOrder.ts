@@ -33,6 +33,10 @@ const whatsAppOrderSchema = new Schema(
     items: { type: [orderItemSchema], required: true },
     totalAmount: { type: Number, required: true },
     currency: { type: String, enum: ["RWF", "USD"], required: true },
+    // Which of Autorwa's WhatsApp contacts this order was randomly routed
+    // to (rwanda/dubai), or "default" when only the single legacy number
+    // was configured. Lets admins audit how evenly bookings are splitting.
+    routedTo: { type: String, enum: ["rwanda", "dubai", "default"], default: "default" },
     status: {
       type: String,
       enum: [

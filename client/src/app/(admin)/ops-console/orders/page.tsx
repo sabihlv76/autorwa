@@ -57,6 +57,7 @@ export default async function AdminOrdersPage({
               <th className="px-3 py-2">Items</th>
               <th className="px-3 py-2">Total</th>
               <th className="px-3 py-2">Created</th>
+              <th className="px-3 py-2">Routed to</th>
               <th className="px-3 py-2">Status</th>
             </tr>
           </thead>
@@ -72,6 +73,7 @@ export default async function AdminOrdersPage({
                   {order.currency} {order.totalAmount.toLocaleString()}
                 </td>
                 <td className="px-3 py-2 text-zinc-500">{order.createdAt.slice(0, 10)}</td>
+                <td className="px-3 py-2 text-zinc-500 capitalize">{order.routedTo}</td>
                 <td className="px-3 py-2">
                   <StatusUpdateForm
                     id={order.id}

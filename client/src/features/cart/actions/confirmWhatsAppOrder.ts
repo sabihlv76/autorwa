@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth/auth";
 import { getOrCreateCartOwnerKey } from "@/lib/cart/cartCookie";
 import { convert } from "@/lib/currency";
 import { confirmOrderSchema } from "@/lib/validation/cart";
-import { buildWhatsAppUrl, supportWhatsAppDigits } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, pickBookingWhatsAppContact } from "@/lib/whatsapp";
 import { buildOrderMessage } from "@/features/cart/lib/orderMessage";
 import * as cartRepository from "@/repositories/cartRepository";
 import * as whatsappOrderRepository from "@/repositories/whatsappOrderRepository";
@@ -32,10 +32,12 @@ export async function confirmWhatsAppOrderAction(
 
   const { name, phone, notes } = parsed.data;
 
-  // Every order goes to Autorwa's own WhatsApp: checked before anything is
-  // saved, so a missing number never leaves an order with nowhere to go.
-  const whatsappDigits = supportWhatsAppDigits();
-  if (!whatsappDigits) {
+  // Every order goes to one of Autorwa's WhatsApp contacts, picked at
+  // random (Rwanda or Dubai) so bookings split across both instead of
+  // piling on one number. Checked before anything is saved, so a missing
+  // number never leaves an order with nowhere to go.
+  const contact = pickBookingWhatsAppContact();
+  if (!contact) {
     return {
       success: false,
       error: "Ordering on WhatsApp isn't available right now. Please contact us instead.",
@@ -87,6 +89,7 @@ export async function confirmWhatsAppOrderAction(
     })),
     totalAmount,
     currency: targetCurrency,
+    routedTo: contact.destination,
   });
 
   await cartRepository.removeItems(
@@ -112,7 +115,7 @@ export async function confirmWhatsAppOrderAction(
     notes: notes || undefined,
   });
 
-  const whatsappUrl = buildWhatsAppUrl(whatsappDigits, message);
+  const whatsappUrl = buildWhatsAppUrl(contact.digits, message);
 
   await whatsappOrderRepository.appendStatus(orderId, "whatsapp_opened");
 

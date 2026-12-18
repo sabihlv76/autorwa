@@ -33,6 +33,8 @@ export const WHATSAPP_ORDER_STATUSES: WhatsAppOrderStatus[] = [
   "cancelled",
 ];
 
+export type WhatsAppOrderDestination = "rwanda" | "dubai" | "default";
+
 export interface WhatsAppOrderSummary {
   id: string;
   orderReference: string;
@@ -42,6 +44,7 @@ export interface WhatsAppOrderSummary {
   totalAmount: number;
   currency: Currency;
   status: WhatsAppOrderStatus;
+  routedTo: WhatsAppOrderDestination;
   createdAt: string;
 }
 
@@ -54,6 +57,7 @@ interface WhatsAppOrderDoc {
   totalAmount: number;
   currency: Currency;
   status: WhatsAppOrderStatus;
+  routedTo?: WhatsAppOrderDestination;
   createdAt: Date;
 }
 
@@ -67,6 +71,7 @@ function toSummary(doc: WhatsAppOrderDoc): WhatsAppOrderSummary {
     totalAmount: doc.totalAmount,
     currency: doc.currency,
     status: doc.status,
+    routedTo: doc.routedTo ?? "default",
     createdAt: new Date(doc.createdAt).toISOString(),
   };
 }
@@ -79,6 +84,7 @@ export async function create({
   items,
   totalAmount,
   currency,
+  routedTo = "default",
 }: {
   userId?: string;
   customerName: string;
@@ -87,6 +93,7 @@ export async function create({
   items: OrderItemInput[];
   totalAmount: number;
   currency: Currency;
+  routedTo?: WhatsAppOrderDestination;
 }): Promise<{ id: string; orderReference: string }> {
   await connectToDatabase();
 
@@ -101,6 +108,7 @@ export async function create({
         items,
         totalAmount,
         currency,
+        routedTo,
         status: "created",
         statusHistory: [{ status: "created", at: new Date() }],
       });

@@ -1,21 +1,34 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { formatPriceIn } from "@/lib/currency";
+import { pickBookingWhatsAppContact } from "@/lib/whatsapp";
 import type { Product } from "@/types/product";
 
 /**
  * How a customer reaches Autorwa about a listing: a pre-filled WhatsApp
- * message to Autorwa's own support number (NEXT_PUBLIC_SUPPORT_WHATSAPP),
- * or a call booking. The WhatsApp button is hidden while no number is set.
+ * message to one of Autorwa's booking numbers (Rwanda or Dubai), picked at
+ * random so bookings split across both, or a call booking. The WhatsApp
+ * button is hidden while no booking number is set.
+ *
+ * The random pick is deferred to a post-mount effect (not computed during
+ * render) so the server-rendered HTML and the first client render match —
+ * picking it inline would make this component hydrate differently on the
+ * client than what the server sent, which React flags as a hydration
+ * mismatch. The button simply appears a moment after the page loads.
  */
 export function ContactCard({ product }: { product: Product }) {
   const { dictionary } = useLocale();
   const { currency } = useCurrency();
 
-  const whatsappDigits = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.replace(/\D/g, "");
+  const [whatsappDigits, setWhatsappDigits] = useState<string | null>(null);
+  useEffect(() => {
+    setWhatsappDigits(pickBookingWhatsAppContact()?.digits ?? null);
+  }, []);
+
   const productUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/products/${product.slug}`;
   const priceLabel = formatPriceIn(product.price, product.currency, currency);
 
